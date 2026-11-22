@@ -1,6 +1,18 @@
 {
   "languages": [
     {
+      "code": "ar",
+      "name": "العربية",
+      "file": "ar.json",
+      "dir": "rtl"
+    },
+    {
+      "code": "es",
+      "name": "español",
+      "file": "es.json",
+      "dir": "ltr"
+    },
+    {
       "code": "fa",
       "name": "فارسی",
       "file": "fa.json",
@@ -29,17 +41,17 @@
       "name": "Indonesia",
       "file": "id.json",
       "dir": "ltr"
-     },
-     {
-      "code": "kcg",
-      "name": "Tyap",
-      "file": "kcg.json",
-      "dir": "ltr"
-     },
+    },
     {
       "code": "it",
       "name": "italiano",
       "file": "it.json",
+      "dir": "ltr"
+    },
+    {
+      "code": "kcg",
+      "name": "Tyap",
+      "file": "kcg.json",
       "dir": "ltr"
     },
     {
