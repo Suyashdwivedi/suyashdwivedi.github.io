@@ -1,6 +1,17 @@
 {
   "languages": [
     {
+      "code": "ar",
+      "name": "Arabic",
+      "translators": [
+        {
+          "name": "Osama Eid",
+          "username": "Osps7",
+          "url": "https://meta.wikimedia.org/wiki/User:Osps7"
+        }
+      ]
+    },
+    {
       "code": "en",
       "name": "English",
       "translators": [
@@ -8,6 +19,17 @@
           "name": "Suyash Dwivedi",
           "username": "Suyash.dwivedi",
           "url": "https://meta.wikimedia.org/wiki/User:Suyash.dwivedi"
+        }
+      ]
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "translators": [
+        {
+          "name": "Osama Eid",
+          "username": "Osps7",
+          "url": "https://meta.wikimedia.org/wiki/User:Osps7"
         }
       ]
     },
