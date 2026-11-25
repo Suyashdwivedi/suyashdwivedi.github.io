@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Merger - LazyCoders</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #253247;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #718096;
+    margin-bottom: 30px;
+}
+
+.drop-area {
+    border: 2px dashed #9caec5;
+    border-radius: 12px;
+    padding: 40px 15px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: 0.2s;
+}
+
+.drop-area:hover,
+.drop-area.dragover {
+    background: #eaf2ff;
+    border-color: #2878d0;
+}
+
+.drop-area .symbol {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+input[type=file] {
+    display: none;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.primary {
+    background: #1769aa;
+    color: white;
+}
+
+.primary:hover {
+    background: #10558c;
+}
+
+.secondary {
+    background: #e7edf5;
+    color: #253247;
+}
+
+.danger {
+    background: #ffe8e8;
+    color: #b42318;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.file-list {
+    margin-top: 25px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e3e8ef;
+    border-radius: 7px;
+    margin-bottom: 8px;
+    background: white;
+}
+
+.file-name {
+    overflow-wrap: anywhere;
+}
+
+.file-size {
+    color: #718096;
+    font-size: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.status {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 7px;
+    display: none;
+    white-space: pre-wrap;
+}
+
+.success {
+    display: block;
+    background: #e6f7ed;
+    color: #176b3a;
+}
+
+.error {
+    display: block;
+    background: #ffeded;
+    color: #a51d1d;
+}
+
+.info {
+    display: block;
+    background: #eaf2ff;
+    color: #205493;
+}
+
+.progress {
+    height: 8px;
+    background: #e5eaf0;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+    display: none;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: #1769aa;
+    transition: width 0.2s;
+}
+
+.options {
+    margin-top: 25px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.options label {
+    display: block;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: #8a96a8;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 20px 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Excel Merger</h1>
+
+    <p class="subtitle">
+        Combine multiple Excel files into one workbook
+    </p>
+
+    <div class="drop-area" id="dropArea">
+        <div class="symbol">📊</div>
+        <h3>Drop Excel files here</h3>
+        <p>or click to browse files</p>
+        <small>Supported formats: XLS, XLSX, XLSM</small>
+    </div>
+
+    <input type="file" id="fileInput"
+           multiple accept=".xls,.xlsx,.xlsm">
+
+    <div class="file-list">
+        <h3>Selected Files (<span id="fileCount">0</span>)</h3>
+        <div id="fileList">
+            <p>No files selected.</p>
+        </div>
+    </div>
+
+    <div class="options">
+        <h3>Merge Options</h3>
+
+        <label>
+            <input type="checkbox" id="fileSeparator" checked>
+            Insert filename separator
+        </label>
+
+        <label>
+            <input type="checkbox" id="sheetSeparator" checked>
+            Insert worksheet name separator
+        </label>
+
+        <label>
+            <input type="checkbox" id="blankRows" checked>
+            Insert blank rows between worksheets
+        </label>
+    </div>
+
+    <div class="actions">
+        <button class="primary" id="mergeBtn" disabled>
+            Merge & Download Excel
+        </button>
+
+        <button class="secondary" id="clearBtn">
+            Clear All
+        </button>
+    </div>
+
+    <div class="progress" id="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="footer">
+        LazyCoders | Excel Merger<br>
+        Files are processed locally in your browser.
+    </div>
+
+</div>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const dropArea = document.getElementById("dropArea");
+const fileList = document.getElementById("fileList");
+const fileCount = document.getElementById("fileCount");
+const mergeBtn = document.getElementById("mergeBtn");
+const clearBtn = document.getElementById("clearBtn");
+const statusBox = document.getElementById("status");
+const progress = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
+
+let files = [];
+
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024)
+        return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function showStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
+
+function addFiles(selectedFiles) {
+    const validExtensions = /\.(xls|xlsx|xlsm)$/i;
+
+    for (const file of selectedFiles) {
+        if (!validExtensions.test(file.name)) continue;
+
+        const exists = files.some(
+            f => f.name === file.name &&
+                 f.size === file.size &&
+                 f.lastModified === file.lastModified
+        );
+
+        if (!exists) files.push(file);
+    }
+
+    renderFiles();
+}
+
+function renderFiles() {
+    fileCount.textContent = files.length;
+    mergeBtn.disabled = files.length === 0;
+
+    if (files.length === 0) {
+        fileList.innerHTML = "<p>No files selected.</p>";
+        return;
+    }
+
+    fileList.innerHTML = "";
+
+    files.forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "file-item";
+
+        const details = document.createElement("div");
+        details.className = "file-name";
+
+        const name = document.createElement("strong");
+        name.textContent = file.name;
+
+        const size = document.createElement("div");
+        size.className = "file-size";
+        size.textContent = formatSize(file.size);
+
+        details.appendChild(name);
+        details.appendChild(size);
+
+        const remove = document.createElement("button");
+        remove.className = "danger";
+        remove.textContent = "Remove";
+        remove.onclick = () => {
+            files.splice(index, 1);
+            renderFiles();
+        };
+
+        item.appendChild(details);
+        item.appendChild(remove);
+
+        fileList.appendChild(item);
+    });
+}
+
+dropArea.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", event => {
+    addFiles(event.target.files);
+    fileInput.value = "";
+});
+
+dropArea.addEventListener("dragover", event => {
+    event.preventDefault();
+    dropArea.classList.add("dragover");
+});
+
+dropArea.addEventListener("dragleave", () => {
+    dropArea.classList.remove("dragover");
+});
+
+dropArea.addEventListener("drop", event => {
+    event.preventDefault();
+    dropArea.classList.remove("dragover");
+    addFiles(event.dataTransfer.files);
+});
+
+clearBtn.addEventListener("click", () => {
+    files = [];
+    renderFiles();
+    statusBox.className = "status";
+    progress.style.display = "none";
+});
+
+function addSeparator(sheet, text) {
+    const row = [text];
+    XLSX.utils.sheet_add_aoa(sheet, [row], {
+        origin: -1
+    });
+}
+
+async function mergeFiles() {
+
+    if (!window.XLSX) {
+        showStatus(
+            "SheetJS could not load. Check your internet connection.",
+            "error"
+        );
+        return;
+    }
+
+    if (!files.length) return;
+
+    mergeBtn.disabled = true;
+    clearBtn.disabled = true;
+
+    progress.style.display = "block";
+    progressBar.style.width = "0%";
+
+    statusBox.className = "status info";
+    statusBox.textContent = "Starting merge...";
+
+    const fileSeparator =
+        document.getElementById("fileSeparator").checked;
+
+    const sheetSeparator =
+        document.getElementById("sheetSeparator").checked;
+
+    const blankRows =
+        document.getElementById("blankRows").checked;
+
+    const workbook = XLSX.utils.book_new();
+
+    const outputSheet = XLSX.utils.aoa_to_sheet([]);
+
+    try {
+
+        for (let i = 0; i < files.length; i++) {
+
+            const file = files[i];
+
+            statusBox.textContent =
+                "Processing " + file.name +
+                " (" + (i + 1) + "/" + files.length + ")";
+
+            const buffer = await file.arrayBuffer();
+
+            const sourceWorkbook = XLSX.read(buffer, {
+                type: "array",
+                cellDates: true
+            });
+
+            if (fileSeparator) {
+                addSeparator(
+                    outputSheet,
+                    "========== " + file.name + " =========="
+                );
+            }
+
+            for (const sheetName of sourceWorkbook.SheetNames) {
+
+                if (sheetSeparator) {
+                    addSeparator(
+                        outputSheet,
+                        "--- Sheet: " + sheetName + " ---"
+                    );
+                }
+
+                const sourceSheet =
+                    sourceWorkbook.Sheets[sheetName];
+
+                const rows = XLSX.utils.sheet_to_json(
+                    sourceSheet,
+                    {
+                        header: 1,
+                        defval: "",
+                        raw: true
+                    }
+                );
+
+                if (rows.length) {
+                    XLSX.utils.sheet_add_aoa(
+                        outputSheet,
+                        rows,
+                        { origin: -1 }
+                    );
+                }
+
+                if (blankRows) {
+                    XLSX.utils.sheet_add_aoa(
+                        outputSheet,
+                        [[]],
+                        { origin: -1 }
+                    );
+                }
+            }
+
+            progressBar.style.width =
+                ((i + 1) / files.length * 100) + "%";
+
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            outputSheet,
+            "Merged Data"
+        );
+
+        XLSX.writeFile(
+            workbook,
+            "Merged_Excel_Files.xlsx",
+            { compression: true }
+        );
+
+        showStatus(
+            "Successfully merged " + files.length +
+            " Excel files.\nOutput: Merged_Excel_Files.xlsx",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        showStatus(
+            "Error merging Excel files:\n" + error.message,
+            "error"
+        );
+
+    } finally {
+
+        mergeBtn.disabled = files.length === 0;
+        clearBtn.disabled = false;
+
+    }
+}
+
+mergeBtn.addEventListener("click", mergeFiles);
+
+renderFiles();
+</script>
+
+</body>
+</html>
+
+
