@@ -74,7 +74,8 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
   .language-tools label { color: var(--muted); font-size: .85rem; }
   .language-tools select { max-width: 180px; min-width: 120px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
   .language-tools button { padding: 7px 10px; font-size: .82rem; }
-  .locale-status { color: var(--muted); font-size: .78rem; }\n  .theme-toggle { white-space: nowrap; }
+  .locale-status { color: var(--muted); font-size: .78rem; }
+  .theme-toggle { white-space: nowrap; }
 
   @media (max-width: 860px) { .logo-row { flex-wrap: wrap; } .language-tools { margin-left: 0; width: 100%; justify-content: flex-start; } }
 
@@ -85,6 +86,10 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
   .panel + .panel { margin-top: 20px; }
   .step-title { font-size: 1.15rem; margin-bottom: 4px; }
+  .step-note { font-size: .82rem; font-weight: 400; color: var(--muted); }
+  .step-note::before { content: "("; }
+  .step-note::after { content: ")"; }
+  .step-note-login::before { content: " - "; }
   .hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
 
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -175,7 +180,9 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
   .caption-box label { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
   .caption-box textarea { min-height: 96px; font-size: .92rem; }
   @media (max-width: 600px) {
-    .logo-row { padding: 10px 12px; gap: 10px; }\n    .language-tools button { flex: 1 1 auto; }\n    .language-tools select { flex: 1 1 140px; max-width: none; }
+    .logo-row { padding: 10px 12px; gap: 10px; }
+    .language-tools button { flex: 1 1 auto; }
+    .language-tools select { flex: 1 1 140px; max-width: none; }
     .logo-img { height: 40px; }
     .logo-row h1 { font-size: 1.15rem; }
     .tagline { font-size: .8rem; }
@@ -226,10 +233,10 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
 <div class="layout">
   <div>
     <section class="panel">
-      <h2 class="step-title">1. Load an article</h2>
-      <p class="hint">Paste a link from any Wikipedia language or Wikimedia project, or a w.wiki short link. Add a #section to start there.</p>
+      <h2 class="step-title">1. Load an article <span class="step-note"><a href="https://meta.wikimedia.org/wiki/Special:UrlShortener" target="_blank" rel="noopener">Click here to create short URL</a><span class="step-note-login">login required</span></span></h2>
+      <p class="hint">Paste a link from any Wikipedia language, Wikimedia project, or Diff blog post, or a w.wiki short link. Add a #section to start there.</p>
       <div class="row">
-        <input type="url" id="wikiURL" placeholder="https://en.wikipedia.org/wiki/… or a w.wiki short link" aria-label="Wikipedia article URL" autocomplete="off" />
+        <input type="url" id="wikiURL" placeholder="https://en.wikipedia.org/wiki/… or https://diff.wikimedia.org/…" aria-label="Wikipedia or Wikimedia article URL" autocomplete="off" />
         <button id="loadBtn" type="button">Load article</button>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
@@ -342,7 +349,7 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
 </div>
 
 <footer>
-  Created by <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank" rel="noopener">Suyash Dwivedi</a> | Project: <a href="https://meta.wikimedia.org/wiki/Wikis_Lazy_Coders" target="_blank" rel="noopener">Wiki's Lazy Coders</a> | <a href="credits.html">Translation credits</a> | Updated on: <strong>7 November 2026</strong><br />
+  Created by <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank" rel="noopener">Suyash Dwivedi</a> | Project: <a href="https://meta.wikimedia.org/wiki/Wikis_Lazy_Coders" target="_blank" rel="noopener">Wiki's Lazy Coders</a> | <a href="credits.html">Translation credits</a> | Updated on: <strong>23 November 2026</strong><br />
   👁 Views: <span id="tc-views"></span> &nbsp; 👤 Unique: <span id="tc-sessions"></span><br />
   <small>Loaded page last edited: <span id="lastModifiedDisplay">not loaded</span></small>
 </footer>
@@ -361,13 +368,6 @@ var QRCode=function(t){"use strict";var r,e=function(){return"function"==typeof 
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Community localisation ---------- */
-/*
- * Community translations are maintained in the GitHub Pages folder:
- * https://suyashdwivedi.github.io/wikipedia-dyk/language/
- *
- * languages.json lists available languages. Each language has its own JSON file
- * (for example hi.json). Missing messages fall back to English.
- */
 const LOCALE_BASE_URL = "https://suyashdwivedi.github.io/wikipedia-dyk/language/";
 const LOCALE_STORAGE_KEY = "wikiDykLocales";
 const LOCALE_ACTIVE_KEY = "wikiDykLocale";
@@ -403,7 +403,7 @@ function readPreferredLocale() {
   } catch {}
   return "en";
 }
-function buildLocaleTemplates(dict) { // keys with {name} placeholders become patterns, so messages with a value in them can be translated too
+function buildLocaleTemplates(dict) {
   const out = [];
   for (const [key, value] of Object.entries(dict)) {
     if (!/\{\w+\}/.test(key) || typeof value !== "string" || !value.trim()) continue;
@@ -450,7 +450,7 @@ function shouldSkipLocaleNode(node) {
 function translateElementAttributes(el) {
   for (const attr of localeAttrs) {
     if (!el.hasAttribute(attr)) continue;
-    const dataKey = "data-locale-original-" + attr; // plain attribute: dataset["...aria-label"] is not a valid name and used to crash
+    const dataKey = "data-locale-original-" + attr;
     if (!el.hasAttribute(dataKey)) el.setAttribute(dataKey, el.getAttribute(attr));
     const original = el.getAttribute(dataKey);
     el.setAttribute(attr, localeState.dict["@"+attr+":"+original] || localeState.dict[original] || original);
@@ -505,6 +505,9 @@ function localeStrings() {
   });
   [
     "Did you know…", "Read more:", "Made with",
+    "1. Load an article", "Click here to create short URL", "login required",
+    "Paste a link from any Wikipedia language, Wikimedia project, or Diff blog post, or a w.wiki short link. Add a #section to start there.",
+    "23 November 2026",
     "The article will appear here. Select any sentence to use it as your fact.",
     "Loading languages…", "Loading page…", "Loaded “{title}”. Now select a sentence.",
     "Couldn’t load that page. Check the link and your connection, then try again.",
@@ -579,7 +582,6 @@ async function loadLocale(code) {
       applyLocale(code, cached);
       status.textContent = `${item.name}: using the saved translation (online update unavailable).`;
     } else {
-      // Keep the selected language as the saved preference even if its file cannot load.
       localeState.code = code;
       localeState.dict = {};
       document.documentElement.lang = code;
@@ -612,7 +614,6 @@ async function loadLocaleCatalog() {
       else status.textContent = "";
     }
   } catch (error) {
-    // The saved language can still be restored from the local translation cache.
     const cached = preferred === "en" ? null : localeStore()[preferred];
     if (cached) {
       applyLocale(preferred, cached);
@@ -668,6 +669,7 @@ function updateSizeHint() {
 const WP_LOGO = "https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png";
 const SITES = {
   wikipedia: { label: "Wikipedia", logo: WP_LOGO },
+  diff: { label: "Wikimedia Diff", files: ["Wikimedia-logo.svg"] },
   meta: { label: "Meta-Wiki", files: ["Wikimedia Community Logo.svg", "Wikimedia-logo.svg"] },
   commons: { label: "Wikimedia Commons", files: ["Commons-logo.svg"] },
   wikidata: { label: "Wikidata", files: ["Wikidata-logo.svg"] },
@@ -694,6 +696,7 @@ const setStatus = (msg, err) => { const s = $("status"); s.textContent = msg; s.
 
 /* ---------- Loading ---------- */
 function siteFor(host) {
+  if (host === "diff.wikimedia.org") return SITES.diff;
   const m = host.match(/^(?:(meta|commons|species|incubator|outreach)\.wikimedia\.org|(?:[\w-]+\.)?(wiktionary|wikibooks|wikiquote|wikisource|wikinews|wikiversity|wikivoyage|wikidata|mediawiki|wikipedia)\.org)$/);
   return SITES[m && (m[1] === "incubator" || m[1] === "outreach" ? "other" : (m[1] || m[2]))] || SITES.other;
 }
@@ -713,15 +716,127 @@ const api = (host, params) =>
   `https://${host}/w/api.php?origin=*&format=json&formatversion=2&` + new URLSearchParams(params);
 const fixSrc = (s) => (s || "").startsWith("//") ? "https:" + s : s;
 
+const PROXY_BASE = "https://wiki-dyk.toolforge.org/img-proxy.php?u=";
+const proxyDiffImg = (src) => {
+  if (!src) return src;
+  const clean = fixSrc(src);
+  return /^https:\/\/(diff\.wikimedia\.org|i[0-3]\.wp\.com)\//i.test(clean)
+    ? PROXY_BASE + encodeURIComponent(clean)
+    : clean;
+};
+
+function parseDiffURL(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.hostname !== "diff.wikimedia.org") return null;
+  const parts = u.pathname.split("/").filter(Boolean);
+  let lang = "", slug = "";
+  if (parts.length >= 4 && /^\d{4}$/.test(parts[0])) {
+    slug = parts[3];
+  } else if (parts.length >= 5 && /^\d{4}$/.test(parts[1])) {
+    lang = parts[0];
+    slug = parts[4];
+  } else {
+    return null;
+  }
+  try { slug = decodeURIComponent(slug); } catch {}
+  let shown = u.href; try { shown = decodeURI(u.href); } catch {}
+  return {
+    host: "diff.wikimedia.org",
+    lang,
+    slug,
+    hash: decodeURIComponent(u.hash.slice(1)),
+    href: u.href,
+    shown: shown.replace(/^https?:\/\//, "")
+  };
+}
+
+async function loadDiffPost(info, shortUrl) {
+  setStatus("Loading page…");
+  Object.assign(state, {
+    url: info.href,
+    qrUrl: shortUrl || info.href,
+    shown: info.shown,
+    host: info.host,
+    site: SITES.diff,
+    siteLabel: SITES.diff.label,
+    images: [],
+    sel: -1
+  });
+  try {
+    const res = await fetch(`https://wiki-dyk.toolforge.org/diff-post.php?u=${encodeURIComponent(info.href)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const posts = await res.json();
+    if (!Array.isArray(posts) || !posts.length) throw new Error("Post not found");
+    const post = posts[0];
+
+    const titleDoc = new DOMParser().parseFromString(post.title?.rendered || "", "text/html");
+    state.title = titleDoc.body.textContent.trim() || info.slug;
+    $("articleTitle").textContent = state.title;
+
+    const box = $("articleContainer");
+    box.innerHTML = post.content?.rendered || "";
+    box.querySelectorAll("script, style, .sharedaddy, .jp-relatedposts, .wpdiscuz-post-settings").forEach(n => n.remove());
+
+    const seen = new Set();
+    const featured = post._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+    if (featured) {
+      const fSrc = proxyDiffImg(featured);
+      seen.add(fSrc);
+      state.images.push({ thumb: fSrc, full: fSrc });
+    }
+
+    box.querySelectorAll("img").forEach(i => {
+      const rawSrc = fixSrc(i.getAttribute("src") || i.getAttribute("data-orig-file") || "");
+      if (!rawSrc || /s\.w\.org\/images\/core\/emoji|gravatar\.com/.test(rawSrc)) { i.remove(); return; }
+      const proxied = proxyDiffImg(rawSrc);
+      i.setAttribute("src", proxied);
+      i.removeAttribute("srcset");
+      i.loading = "lazy";
+      i.alt = i.alt || "Post image";
+      const w = +i.getAttribute("width") || 100;
+      if (w >= 60 && !seen.has(proxied) && state.images.length < 40) {
+        seen.add(proxied);
+        state.images.push({ thumb: proxied, full: proxied.replace(/\/\d+px-/, "/1200px-") });
+      }
+    });
+    box.scrollTop = 0;
+
+    state.sel = state.images.length ? 0 : -1;
+    if (info.hash) {
+      const el = box.querySelector(`[id="${CSS.escape(info.hash)}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    buildGallery();
+    resetPos();
+    refreshCredit();
+
+    const terms = (post._embedded?.["wp:term"] || []).flat().map(t => t.name).filter(Boolean);
+    buildTags(terms);
+
+    const ts = post.modified_gmt || post.date_gmt;
+    $("lastModifiedDisplay").textContent = ts
+      ? new Date(ts + "Z").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })
+      : "unknown";
+    setStatus(`Loaded “${state.title}”. Now select a sentence.`);
+    scheduleRender();
+  } catch (e) {
+    setStatus("Couldn’t load that page. Check the link and your connection, then try again.", true);
+  } finally {
+    $("loadBtn").disabled = false;
+  }
+}
+
 const LANG_PROJECT = /^[a-z][a-z0-9-]*\.(wikipedia|wiktionary|wikibooks|wikiquote|wikisource|wikinews|wikiversity|wikivoyage)\.org$/;
 async function loadArticle() {
   let raw = $("wikiURL").value.trim(), shortUrl = "";
   let u0 = null; try { u0 = new URL(raw); } catch {}
   $("loadBtn").disabled = true;
-  if (u0 && u0.hostname === "w.wiki") { // short link: find the full address (asked from the resolve.php helper on Toolforge)
+  if (u0 && u0.hostname === "w.wiki") {
     setStatus("Opening the short link…");
     try {
-      const r = await fetch("https://wiki-dyk.toolforge.org/resolve.php?u=" + encodeURIComponent(u0.href)); // always asked from Toolforge, so it also works from other places (GitHub Pages, a local file)
+      const r = await fetch("https://wiki-dyk.toolforge.org/resolve.php?u=" + encodeURIComponent(u0.href));
       const d = await r.json();
       if (!r.ok || !d.url) throw new Error(d.error || "failed");
       shortUrl = u0.href; raw = d.url;
@@ -729,6 +844,11 @@ async function loadArticle() {
       setStatus("Couldn’t open that short link. Check your connection, or paste the full article link instead.", true);
       $("loadBtn").disabled = false; return;
     }
+  }
+  const diffInfo = parseDiffURL(raw);
+  if (diffInfo) {
+    await loadDiffPost(diffInfo, shortUrl);
+    return;
   }
   const info = parseWikiURL(raw);
   if (!info) { setStatus("That doesn’t look like a Wikimedia link. Try one like https://en.wikipedia.org/wiki/Tiger or https://meta.wikimedia.org/wiki/User:Example.", true); $("loadBtn").disabled = false; return; }
@@ -744,7 +864,7 @@ async function loadArticle() {
     ]);
     if (content.error) throw new Error(content.error.info || "Page not found");
     state.title = content.parse.title;
-    const siteName = siteinfo.query?.general?.sitename; // the project name in its own language, e.g. Wikipédia or विकिपीडिया
+    const siteName = siteinfo.query?.general?.sitename;
     state.siteLabel = LANG_PROJECT.test(info.host) && siteName ? siteName : state.site.label;
     $("articleTitle").textContent = state.title;
     const box = $("articleContainer");
@@ -753,7 +873,6 @@ async function loadArticle() {
     box.querySelectorAll("img").forEach(i => { i.setAttribute("src", fixSrc(i.getAttribute("src"))); i.removeAttribute("srcset"); i.loading = "lazy"; i.alt = i.alt || "Page image"; });
     box.scrollTop = 0;
 
-    // Collect every usable image on the page
     const seen = new Set();
     box.querySelectorAll("img").forEach(i => {
       const t = i.getAttribute("src"), w = +i.getAttribute("width") || 0;
@@ -896,7 +1015,7 @@ function updateCount() { $("charCount").textContent = $("factText").value.length
 
 /* ---------- Rendering ---------- */
 const bgInfoCache = new WeakMap();
-function bgInfo(img) { // does the picture have transparent areas, and are its visible pixels dark or light?
+function bgInfo(img) {
   if (bgInfoCache.has(img)) return bgInfoCache.get(img);
   let info = { alpha: false, lum: 0.5 };
   try {
@@ -912,8 +1031,8 @@ function bgInfo(img) { // does the picture have transparent areas, and are its v
   bgInfoCache.set(img, info);
   return info;
 }
-const imgCache = new Map(); // keeps recently loaded photos so dragging the photo doesn't reload it
-const inflight = new Map(); // photo downloads in progress, so unneeded ones can be cancelled (a pending download keeps the browser's loading spinner going)
+const imgCache = new Map();
+const inflight = new Map();
 function abortLoad(src) {
   const x = inflight.get(src);
   if (!x) return;
@@ -925,7 +1044,7 @@ const loadImage = (src) => new Promise((res) => {
   if (imgCache.has(src)) return res(imgCache.get(src));
   abortLoad(src);
   const i = new Image(); i.crossOrigin = "anonymous";
-  const timer = setTimeout(() => abortLoad(src), 15000); // give up on a stuck download
+  const timer = setTimeout(() => abortLoad(src), 15000);
   const done = (v) => { clearTimeout(timer); inflight.delete(src); res(v); };
   i.onload = () => { imgCache.set(src, i); if (imgCache.size > 6) imgCache.delete(imgCache.keys().next().value); done(i); };
   i.onerror = () => done(null);
@@ -933,10 +1052,7 @@ const loadImage = (src) => new Promise((res) => {
   i.src = src;
 });
 
-/* Wikimedia only serves fixed thumbnail widths (1280, 1920, ...), and refuses sizes above the original.
-   So try big standard sizes first, then the untouched original file, then the small page thumbnail. */
 function imageCandidates(src) {
-  // Wikipedia now serves thumbnails from thumb.wikimedia.org with tracking parameters; use the plain upload host.
   const clean = src.split("?")[0].replace("//thumb.wikimedia.org/", "//upload.wikimedia.org/");
   const out = [];
   if (/\/thumb\//.test(clean)) {
@@ -948,14 +1064,15 @@ function imageCandidates(src) {
   if (clean !== src) out.push(src);
   return out;
 }
-function photoCandidates(src, S) { // ordered best to worst; all are requested at the same time
+function photoCandidates(src, S) {
+  if (src.includes("img-proxy.php?u=")) return [src];
   const clean = src.split("?")[0].replace("//thumb.wikimedia.org/", "//upload.wikimedia.org/");
   const size = (u, w) => u.replace(/\/((?:lossy-|lossless-)?(?:page\d+-)?)\d+px-/, `/$1${w}px-`);
   const out = [];
   if (/\/thumb\//.test(clean)) {
     if (S === 2) out.push(size(clean, 1920));
     out.push(size(clean, 1280));
-    if (src !== clean) out.push(size(src, 1280)); // same address style the article itself uses
+    if (src !== clean) out.push(size(src, 1280));
     out.push(size(clean, 960));
   }
   out.push(src);
@@ -967,11 +1084,11 @@ function origUrl(src) {
   const orig = clean.replace("/thumb/", "/").replace(/\/[^/]+$/, "");
   return /\/thumb\//.test(clean) && /\.(jpe?g|png|webp|gif)$/i.test(orig) ? orig : null;
 }
-function bigUrl(src) { // sharper version, fetched after the first photo is already showing
+function bigUrl(src) {
   const clean = src.split("?")[0].replace("//thumb.wikimedia.org/", "//upload.wikimedia.org/");
   return /\/thumb\//.test(clean) ? clean.replace(/\/((?:lossy-|lossless-)?(?:page\d+-)?)\d+px-/, "/$11920px-") : null;
 }
-async function apiThumbUrl(src, w) { // last resort: ask the Wikimedia API which thumbnail URL it wants us to use
+async function apiThumbUrl(src, w) {
   const f = fileFromSrc(src);
   if (!f) return null;
   try {
@@ -1009,10 +1126,10 @@ async function render() {
   const token = ++renderToken;
   const F = FORMATS[document.querySelector("input[name=size]:checked").value], W = F.w, H = F.h;
   const cur = state.images[state.sel];
-  const S = $("hiRes").checked ? 2 : 1; // export scale: 2 means twice the pixels, so text and QR stay sharp
+  const S = $("hiRes").checked ? 2 : 1;
   const qrPx = Math.max(40, Math.round(Math.min(Math.min(H, W * 0.525) * 0.24, 200)) - 12) * S;
   const cand = cur ? photoCandidates(cur.thumb, S) : [];
-  let bestRank = cand.findIndex(u => imgCache.has(u)); // position of the best photo already loaded, if any
+  let bestRank = cand.findIndex(u => imgCache.has(u));
   const cachedBg = bestRank >= 0 ? imgCache.get(cand[bestRank]) : null;
   if (bestRank < 0) bestRank = Infinity;
   const [logo, qr] = await Promise.all([
@@ -1029,21 +1146,19 @@ async function render() {
   state.W = W; if (!bg) state.ov = { x: 0, y: 0 };
   $("posX").disabled = !bg || state.ov.x < 2; $("posY").disabled = !bg || state.ov.y < 2; $("posZ").disabled = !bg; ["zoomOut", "zoomIn", "zoomFit"].forEach(id => { $(id).disabled = !bg; });
   const pad = Math.round(W * 0.05);
-  const safeY = H / W > 1.7 ? Math.round(H * 0.12) : 0; // keeps content clear of Story/Status app buttons
+  const safeY = H / W > 1.7 ? Math.round(H * 0.12) : 0;
   const padTop = pad + safeY, padBot = pad + safeY;
-  // Sizes are based on u, so the square Instagram format gets the same text scale as the wide ones.
   const u = Math.min(H, W * 0.525);
-  let lightBack = false; // true when dark artwork on a transparent background gets a light backdrop and dark text
+  let lightBack = false;
   const ink = (a) => (lightBack ? `rgba(17,24,32,${a})` : `rgba(255,255,255,${a})`);
   const shadow = (on) => { ctx.shadowColor = on && !lightBack ? "rgba(0,0,0,.75)" : "transparent"; ctx.shadowBlur = on ? 12 : 0; ctx.shadowOffsetY = on ? 2 : 0; };
   const FONT = "Arial, Helvetica, sans-serif";
 
-  // Layout: the QR code takes one corner, and all text lives in the column beside it.
-  const qrPos = document.querySelector("input[name=qr]:checked").value; // tl, tr, bl, br
+  const qrPos = document.querySelector("input[name=qr]:checked").value;
   const qrLeft = qrPos[1] === "l", qrTop = qrPos[0] === "t";
   const qrSize = Math.round(Math.min(u * 0.24, 200));
   const tagSize = Math.round(u * 0.032);
-  let tagLine = ""; // optional hashtag line, centred at the very bottom; tags that don't fit are left out
+  let tagLine = "";
   if ($("imgTags").checked && state.tags.some(x => x.on)) {
     ctx.font = `700 ${tagSize}px ${FONT}`;
     for (const x of state.tags.filter(x => x.on)) {
@@ -1065,15 +1180,15 @@ async function render() {
   let lum = 0.2;
   if (bg) {
     const cover = Math.max(W / bg.width, H / bg.height);
-    if (state.autoFit) { // logos and drawings with a transparent background start with the whole picture in view
+    if (state.autoFit) {
       state.autoFit = false;
       if (info.alpha) { state.zoom = Math.min(1, Math.max(0.15, (Math.min(W / bg.width, H / bg.height) / cover) * 0.85)); syncPos(); }
     }
-    state.fitZoom = Math.min(W / bg.width, H / bg.height) / cover; // zoom at which the whole picture is visible
+    state.fitZoom = Math.min(W / bg.width, H / bg.height) / cover;
     const sc = cover * state.zoom, dw = bg.width * sc, dh = bg.height * sc;
     state.ov = { x: Math.max(0, dw - W), y: Math.max(0, dh - H) };
     ctx.drawImage(bg, dw >= W ? -state.ov.x * state.fx : (W - dw) / 2, dh >= H ? -state.ov.y * state.fy : (H - dh) / 2, dw, dh);
-    try { // measure how bright the photo is, so bright photos get a darker overlay
+    try {
       const t = document.createElement("canvas"); t.width = t.height = 24;
       const tc = t.getContext("2d"); tc.drawImage(c, 0, 0, c.width, c.height, 0, 0, 24, 24);
       const d = tc.getImageData(0, 0, 24, 24).data; let sum = 0;
@@ -1081,14 +1196,13 @@ async function render() {
       lum = sum / (d.length / 4);
     } catch {}
   }
-  if (!lightBack) { // darken the photo so white text stays readable
+  if (!lightBack) {
     ctx.fillStyle = `rgba(8,12,18,${(0.28 + 0.4 * lum).toFixed(2)})`; ctx.fillRect(0, 0, W, H);
     const scrim = ctx.createLinearGradient(0, 0, 0, H);
     scrim.addColorStop(0, "rgba(8,12,18,.30)"); scrim.addColorStop(.5, "rgba(8,12,18,.15)"); scrim.addColorStop(1, "rgba(8,12,18,.80)");
     ctx.fillStyle = scrim; ctx.fillRect(0, 0, W, H);
   }
 
-  // Top row: logo and label
   const logoSize = Math.round(u * 0.09);
   if (logo) {
     const r = Math.min(logoSize / logo.width, logoSize / logo.height);
@@ -1100,22 +1214,20 @@ async function render() {
   ctx.fillText(state.siteLabel || state.site.label, x0 + logoSize + 14, padTop + logoSize / 2);
   shadow(false);
 
-  // QR code in the chosen corner
   if (qr) {
     const qx = qrLeft ? pad : W - pad - qrSize, qy = qrTop ? padTop : metaY - qrSize;
     ctx.fillStyle = "#fff"; ctx.fillRect(qx, qy, qrSize, qrSize);
     if (lightBack) { ctx.strokeStyle = "rgba(17,24,32,.3)"; ctx.lineWidth = 2; ctx.strokeRect(qx, qy, qrSize, qrSize); }
-    ctx.imageSmoothingEnabled = false; // keep QR squares pin sharp
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(qr, qx + 6, qy + 6, qrSize - 12, qrSize - 12);
     ctx.imageSmoothingEnabled = true;
   }
 
-  // Bottom block: title and link, then the hashtag line
   ctx.textBaseline = "alphabetic"; shadow(true);
   const urlSize = Math.round(u * 0.03), titleSize = Math.round(u * 0.045);
   const creditText = creditLine(), creditSize = Math.round(u * 0.026);
   let y = metaY - 4;
-  if (creditText) { // photo credit, small, under the link
+  if (creditText) {
     ctx.fillStyle = ink(.88); ctx.font = `italic ${creditSize}px ${FONT}`;
     let ct = creditText; while (ctx.measureText(ct).width > colW && ct.length > 8) ct = ct.slice(0, -2);
     ctx.fillText(ct === creditText ? ct : ct + "…", x0, y);
@@ -1137,7 +1249,6 @@ async function render() {
     ctx.textAlign = "center"; ctx.fillText(tagLine, W / 2, H - padBot + pad * 0.35); ctx.textAlign = "left";
   }
 
-  // Fact text, auto-fitted between the top row and the bottom block, placed top, middle or bottom
   const text = ($("dykPrefix").checked ? (localeText("Did you know…") + " ") : "") + fact;
   const top = padTop + logoSize + pad * 0.6;
   const bottom = metaY - stackH - pad * 0.5;
@@ -1156,14 +1267,14 @@ async function render() {
   shadow(false);
 
   c.hidden = false; $("emptyMsg").hidden = true;
-  state.blob = null; clearTimeout(render.blobTimer); // encode the PNG shortly after the last change, so dragging stays smooth
+  state.blob = null; clearTimeout(render.blobTimer);
   render.blobTimer = setTimeout(async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     if (token === renderToken) state.blob = blob;
   }, 350);
   };
 
-  paint(cachedBg); // draw the text right away, then add the photo as soon as any size arrives
+  paint(cachedBg);
   if (cur && bestRank > 0) {
     if (!cachedBg) { state.loading = true; $("photoStatus").textContent = "Loading the photo…"; }
     await new Promise(done => {
@@ -1171,8 +1282,8 @@ async function render() {
       cand.slice(0, bestRank === Infinity ? cand.length : bestRank).forEach((u, i) => {
         pending++;
         loadImage(u).then(img => {
-          if (token === renderToken && img && i < bestRank) { // a better size than the one showing
-            bestRank = i; paint(img); state.loading = false; cand.slice(i + 1).forEach(abortLoad); // cancel the lower-quality downloads
+          if (token === renderToken && img && i < bestRank) {
+            bestRank = i; paint(img); state.loading = false; cand.slice(i + 1).forEach(abortLoad);
             $("photoStatus").textContent = i === 0 ? "" : "Improving the photo quality…";
           }
           if (--pending === 0) done();
@@ -1181,7 +1292,7 @@ async function render() {
       if (!pending) done();
     });
     if (token !== renderToken) return;
-    if (bestRank === Infinity) { // nothing loaded: ask the API for a thumbnail, then try the original file
+    if (bestRank === Infinity) {
       let img = await loadImage(await apiThumbUrl(cur.thumb, 1280));
       if (!img) img = await loadImage(origUrl(cur.thumb));
       if (token !== renderToken) return;
@@ -1266,7 +1377,6 @@ function nativeShare() {
   const file = new File([state.blob], `dyk_${slug()}.png`, { type: "image/png" });
   const data = { files: [file], text: caption(), title: factText() };
   if (navigator.canShare?.(data)) {
-    // Many apps ignore the text when a file is shared, so keep the caption on the clipboard as a backup.
     navigator.clipboard?.writeText(caption()).catch(() => {});
     navigator.share(data)
       .then(() => toast("Caption is copied. If WhatsApp, X or Instagram left it out, paste it as the caption.", 8000))
@@ -1289,10 +1399,10 @@ $("downloadBtn").onclick = download;
 $("shareBtn").onclick = nativeShare;
 $("copyBtn").onclick = copyCaption;
 $("copyBothBtn").onclick = () => copyImage();
-$("mastoBtn").onclick = () => { // the share page only carries text, so the image is copied for you to paste into the post
+$("mastoBtn").onclick = () => {
   open(`https://share.joinmastodon.org/#text=${encodeURIComponent(caption())}`);
   copyImage("Image copied. In your Mastodon post, paste it to attach it.");
-  const n = caption().replace(/https?:\/\/\S+/g, "x".repeat(23)).length; // Mastodon counts every link as 23 characters
+  const n = caption().replace(/https?:\/\/\S+/g, "x".repeat(23)).length;
   if (n > 500) setTimeout(() => toast(`The caption is about ${n} characters. Most Mastodon servers allow 500, so shorten it before you post.`, 8000), 2500);
 };
 $("tgBtn").onclick = () => { open(`https://t.me/share/url?url=${encodeURIComponent(state.url)}&text=${encodeURIComponent(factText() + (tagsLine() ? "\n" + tagsLine() : ""))}`); copyImage(); };
@@ -1326,7 +1436,7 @@ function resetPos() { state.fx = state.fy = 0.5; state.zoom = 1; state.autoFit =
 $("zoomOut").onclick = () => { state.zoom = Math.max(0.15, state.zoom / 1.15); syncPos(); scheduleRender(0); };
 $("zoomIn").onclick = () => { state.zoom = Math.min(3, state.zoom * 1.15); syncPos(); scheduleRender(0); };
 $("zoomFit").onclick = () => { state.zoom = Math.max(0.15, Math.min(1, state.fitZoom || 1)); state.fx = state.fy = 0.5; syncPos(); scheduleRender(0); };
-$("previewCanvas").addEventListener("wheel", e => { // Ctrl + mouse wheel over the preview zooms; a plain wheel still scrolls the page
+$("previewCanvas").addEventListener("wheel", e => {
   if (!(e.ctrlKey || e.metaKey) || !state.images[state.sel]) return;
   e.preventDefault();
   state.zoom = Math.min(3, Math.max(0.15, state.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); syncPos(); scheduleRender(16);
@@ -1335,7 +1445,7 @@ $("posReset").onclick = () => { resetPos(); scheduleRender(0); };
 (() => {
   const cv = $("previewCanvas"); let drag = null;
   cv.addEventListener("pointerdown", e => {
-    if (e.pointerType !== "mouse" || !state.images[state.sel]) return; // phones use the sliders, so the page can still scroll
+    if (e.pointerType !== "mouse" || !state.images[state.sel]) return;
     drag = { x: e.clientX, y: e.clientY, fx: state.fx, fy: state.fy };
     cv.setPointerCapture(e.pointerId); cv.classList.add("dragging");
   });
@@ -1380,7 +1490,7 @@ $("creditInput").addEventListener("input", () => { updateCaptionBox(); scheduleR
 loadSettings();
 updateQrControls();
 updateSizeHint();
-// Theme switch: remember the user's choice in this browser.
+
 const themeToggle = document.getElementById('themeToggle');
 const THEME_STORAGE_KEY = 'wiki-dyk-theme';
 function getSavedTheme() {
@@ -1407,7 +1517,6 @@ themeToggle.addEventListener('click', () => {
     (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   applyTheme(current === 'dark' ? 'light' : 'dark', true);
 });
-// Keep the explicit saved choice; otherwise follow the system preference.
 const savedTheme = getSavedTheme();
 if (savedTheme) applyTheme(savedTheme);
 else updateThemeButton();
@@ -1415,7 +1524,6 @@ else updateThemeButton();
 renderTags();
 render();
 
-/* Visitor counter: loaded after the page has finished loading, so a slow counter server can't keep the tab's loading spinner going. */
 (() => {
   const addCounter = () => {
     const t = document.createElement("script");
