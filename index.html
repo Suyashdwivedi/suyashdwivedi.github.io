@@ -543,88 +543,175 @@
       </div>
     </div>
 
-    <div class="toolbar">
-      <div class="lang-picker">
-        <label for="language-select">Select Language:</label>
-        <select id="language-select">
-          <option value="hi">हिन्दी (Hindi)</option>
-          <option value="en">English</option>
-          <option value="af">Afrikaans (Africa)</option>
-          <option value="am">አማርኛ (Amharic)</option>
-          <option value="ar">العربية (Arabic)</option>
-          <option value="as">অসমীয়া (Assamese)</option>
-          <option value="awa">अवधी (Awadhi)</option>
-          <option value="az">Azərbaycanca (Azerbaijani)</option>
-          <option value="ban">Basa Bali (Balinese)</option>
-          <option value="bcl">Bikol Central (Central Bikol)</option>
-          <option value="bh">भोजपुरी (Bhojpuri)</option>
-          <option value="bn">বাংলা (Bengali)</option>
-          <option value="ceb">Cebuano (Philippines)</option>
-          <option value="da">Dansk (Danish)</option>
-          <option value="dag">Dagbanli (Dagbani)</option>
-          <option value="de">Deutsch (German)</option>
-          <option value="es">Español (Spanish)</option>
-          <option value="fa">فارسی (Persian)</option>
-          <option value="fr">Français (French)</option>
-          <option value="gu">ગુજરાતી (Gujarati)</option>
-          <option value="ha">Hausa (West Africa)</option>
-          <option value="he">עברית (Hebrew)</option>
-          <option value="hif">Fiji Hindi (Fiji Baat)</option>
-          <option value="id">Bahasa Indonesia (Indonesian)</option>
-          <option value="ig">Igbo (Nigeria)</option>
-          <option value="ilo">Ilokano (Ilocano)</option>
-          <option value="it">Italiano (Italian)</option>
-          <option value="ja">日本語 (Japanese)</option>
-          <option value="jv">Basa Jawa (Javanese)</option>
-          <option value="kk">Қазақша (Kazakh)</option>
-          <option value="km">ភាសាខ្មែរ (Khmer)</option>
-          <option value="kn">ಕನ್ನಡ (Kannada)</option>
-          <option value="ko">한국어 (Korean)</option>
-          <option value="ky">Кыргызча (Kyrgyz)</option>
-          <option value="lo">ລາວ (Lao)</option>
-          <option value="mai">मैथिली (Maithili)</option>
-          <option value="mg">Malagasy (Madagascar)</option>
-          <option value="mi">Māori (New Zealand)</option>
-          <option value="min">Baso Minangkabau (Minangkabau)</option>
-          <option value="ml">മലയാളം (Malayalam)</option>
-          <option value="mn">Монгол (Mongolian)</option>
-          <option value="mr">मराठी (Marathi)</option>
-          <option value="ms">Bahasa Melayu (Malay)</option>
-          <option value="my">မြန်မာဘာသာ (Burmese)</option>
-          <option value="ne">नेपाली (Nepali)</option>
-          <option value="nl">Nederlands (Dutch)</option>
-          <option value="om">Oromoo (Oromo)</option>
-          <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-          <option value="pl">Polski (Polish)</option>
-          <option value="pt">Português (Portuguese)</option>
-          <option value="ru">Русский (Russian)</option>
-          <option value="rw">Ikinyarwanda (Kinyarwanda)</option>
-          <option value="sa">संस्कृतम् (Sanskrit)</option>
-          <option value="si">සිංහල (Sinhala)</option>
-          <option value="sm">Gagana Samoa (Samoan)</option>
-          <option value="so">Soomaaliga (Somali)</option>
-          <option value="su">Basa Sunda (Sundanese)</option>
-          <option value="sw">Kiswahili (Swahili)</option>
-          <option value="ta">தமிழ் (Tamil)</option>
-          <option value="te">తెలుగు (Telugu)</option>
-          <option value="tg">Тоҷикӣ (Tajik)</option>
-          <option value="th">ไทย (Thai)</option>
-          <option value="tk">Türkmençe (Turkmen)</option>
-          <option value="tl">Tagalog (Philippines)</option>
-          <option value="tr">Türkçe (Turkish)</option>
-          <option value="tt">Татарча (Tatar)</option>
-          <option value="tw">Twi (Ghana)</option>
-          <option value="ug">ئۇيغۇرچە (Uyghur)</option>
-          <option value="uk">Українська (Ukrainian)</option>
-          <option value="ur">اردو (Urdu)</option>
-          <option value="uz">Oʻzbekcha (Uzbek)</option>
-          <option value="vi">Tiếng Việt (Vietnamese)</option>
-          <option value="war">Winaray (Waray)</option>
-          <option value="yo">Yorùbá (West Africa)</option>
-          <option value="zh">中文 (Chinese)</option>
-          <option value="zu">isiZulu (Zulu)</option>
-        </select>
-      </div>
+    
+<div class="toolbar">
+  <div class="lang-picker">
+    <label for="language-select">Select Language:</label>
+    <select id="language-select">
+      <option value="hi">हिन्दी (Hindi)</option>
+      <option value="en">English</option>
+
+      <!-- A -->
+      <option value="ace">Bahsa Acèh (Acehnese)</option>
+      <option value="af">Afrikaans</option>
+      <option value="am">አማርኛ (Amharic)</option>
+      <option value="ar">العربية (Arabic)</option>
+      <option value="as">অসমীয়া (Assamese)</option>
+      <option value="awa">अवधी (Awadhi)</option>
+      <option value="az">Azərbaycanca (Azerbaijani)</option>
+
+      <!-- B -->
+      <option value="ban">Basa Bali (Balinese)</option>
+      <option value="bcl">Bikol Central (Central Bikol)</option>
+      <option value="bho">भोजपुरी (Bhojpuri)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="brx">बड़ो (Bodo)</option>
+      <option value="bug">Basa Ugi (Buginese)</option>
+
+      <!-- C -->
+      <option value="ceb">Cebuano</option>
+      <option value="cdo">閩東語 (Eastern Min)</option>
+
+      <!-- D -->
+      <option value="dag">Dagbanli (Dagbani)</option>
+      <option value="da">Dansk (Danish)</option>
+      <option value="de">Deutsch (German)</option>
+      <option value="doi">डोगरी (Dogri)</option>
+
+      <!-- E -->
+      <option value="es">Español (Spanish)</option>
+
+      <!-- F -->
+      <option value="fa">فارسی (Persian)</option>
+      <option value="ff">Fulfulde (Fula)</option>
+      <option value="fr">Français (French)</option>
+
+      <!-- G -->
+      <option value="gan">贛語 (Gan Chinese)</option>
+      <option value="gom">कोंकणी (Konkani)</option>
+      <option value="gor">Bahasa Hulontalo (Gorontalo)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+
+      <!-- H -->
+      <option value="ha">Hausa</option>
+      <option value="hak">客家話 (Hakka Chinese)</option>
+      <option value="he">עברית (Hebrew)</option>
+      <option value="hif">Fiji Hindi</option>
+
+      <!-- I -->
+      <option value="id">Bahasa Indonesia (Indonesian)</option>
+      <option value="ig">Igbo</option>
+      <option value="ilo">Ilokano</option>
+      <option value="it">Italiano (Italian)</option>
+
+      <!-- J -->
+      <option value="ja">日本語 (Japanese)</option>
+      <option value="jv">Basa Jawa (Javanese)</option>
+
+      <!-- K -->
+      <option value="kk">Қазақша (Kazakh)</option>
+      <option value="kg">Kikongo (Kongo)</option>
+      <option value="km">ភាសាខ្មែរ (Khmer)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="ko">한국어 (Korean)</option>
+      <option value="kr">Kanuri</option>
+      <option value="ks">कॉशुर (Kashmiri)</option>
+      <option value="ky">Кыргызча (Kyrgyz)</option>
+
+      <!-- L -->
+      <option value="lg">Luganda (Ganda)</option>
+      <option value="ln">Lingála (Lingala)</option>
+      <option value="lo">ລາວ (Lao)</option>
+
+      <!-- M -->
+      <option value="mad">Madhurâ (Madurese)</option>
+      <option value="mai">मैथिली (Maithili)</option>
+      <option value="mak">Basa Mangkasara (Makassarese)</option>
+      <option value="mg">Malagasy</option>
+      <option value="mi">Māori</option>
+      <option value="min">Baso Minangkabau (Minangkabau)</option>
+      <option value="mni">মৈতৈলোন্ (Meitei / Manipuri)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="mn">Монгол (Mongolian)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="ms">Bahasa Melayu (Malay)</option>
+      <option value="my">မြန်မာဘာသာ (Burmese)</option>
+
+      <!-- N -->
+      <option value="ne">नेपाली (Nepali)</option>
+      <option value="nl">Nederlands (Dutch)</option>
+      <option value="ny">Chichewa (Chewa)</option>
+
+      <!-- O -->
+      <option value="om">Oromoo (Oromo)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+
+      <!-- P -->
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="pag">Pangasinan</option>
+      <option value="pam">Kapampangan</option>
+      <option value="pl">Polski (Polish)</option>
+      <option value="pt">Português (Portuguese)</option>
+
+      <!-- R -->
+      <option value="ru">Русский (Russian)</option>
+      <option value="rw">Ikinyarwanda (Kinyarwanda)</option>
+
+      <!-- S -->
+      <option value="sa">संस्कृतम् (Sanskrit)</option>
+      <option value="sat">ᱥᱟᱱᱛᱟᱲᱤ (Santali)</option>
+      <option value="sd">سنڌي (Sindhi)</option>
+      <option value="si">සිංහල (Sinhala)</option>
+      <option value="sm">Gagana Samoa (Samoan)</option>
+      <option value="sn">chiShona (Shona)</option>
+      <option value="so">Soomaaliga (Somali)</option>
+      <option value="st">Sesotho (Southern Sotho)</option>
+      <option value="su">Basa Sunda (Sundanese)</option>
+      <option value="sw">Kiswahili (Swahili)</option>
+
+      <!-- T -->
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="tet">Lia-Tetun (Tetum)</option>
+      <option value="tg">Тоҷикӣ (Tajik)</option>
+      <option value="th">ไทย (Thai)</option>
+      <option value="tk">Türkmençe (Turkmen)</option>
+      <option value="tl">Tagalog</option>
+      <option value="tn">Setswana (Tswana)</option>
+      <option value="ts">itsonga (Tsonga)</option>
+      <option value="tr">Türkçe (Turkish)</option>
+      <option value="tt">Татарча (Tatar)</option>
+      <option value="tcy">ತುಳು (Tulu)</option>
+      <option value="tw">Twi</option>
+
+      <!-- U -->
+      <option value="ug">ئۇيغۇرچە (Uyghur)</option>
+      <option value="uk">Українська (Ukrainian)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="uz">Oʻzbekcha (Uzbek)</option>
+
+      <!-- V -->
+      <option value="ve">Tshivenda (Venda)</option>
+      <option value="vi">Tiếng Việt (Vietnamese)</option>
+
+      <!-- W -->
+      <option value="war">Winaray (Waray)</option>
+      <option value="wo">Wolof</option>
+      <option value="wuu">吴语 (Wu Chinese)</option>
+
+      <!-- X -->
+      <option value="xh">isiXhosa (Xhosa)</option>
+
+      <!-- Y -->
+      <option value="yo">Yorùbá (Yoruba)</option>
+      <option value="yue">粵語 (Cantonese)</option>
+
+      <!-- Z -->
+      <option value="zh">中文 (Chinese)</option>
+      <option value="zu">isiZulu (Zulu)</option>
+    </select>
+  </div>
+
       <label class="bot-filter" for="include-bots" title="Toggle display and voice alerts for all bot accounts">
         <input type="checkbox" id="include-bots">
         <span>Show Bot Edits</span>
