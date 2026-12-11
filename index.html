@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Live Wikipedia Recent Changes with Voice Alerts (76 Languages) | Wiki's Lazy Coders</title>
+  <title>Live Wikipedia Recent Changes with Voice Alerts (111 Languages) | Wiki's Lazy Coders</title>
 
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GC8PGC89NB"></script>
@@ -20,13 +20,13 @@
           data-utcoffset="6"></script>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Monitor live Wikipedia Recent Changes across 76 languages (including Africa, Central Asia, and ESEAP regions) with real-time speech synthesis voice alerts and dark mode. Created by Wikimedian Suyash Dwivedi.">
+  <meta name="description" content="Monitor live Wikipedia Recent Changes across 111 languages (including Africa, Central Asia, and ESEAP regions) with real-time speech synthesis voice alerts and dark mode. Created by Wikimedian Suyash Dwivedi.">
   <meta name="keywords" content="Wikipedia recent changes, Wikipedia voice alerts, text to speech Wikipedia monitor, multilingual RC, Wikimedian tool, live Wikipedia monitor, Suyash Dwivedi, Wiki's Lazy Coders, Wikimedia tools">
   <meta name="author" content="Suyash Dwivedi">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Live Wikipedia Recent Changes with Voice Alerts – Wiki's Lazy Coders">
-  <meta property="og:description" content="Real-time Wikipedia edit monitor across 76 languages with automatic speech-out audio alerts for every new edit and editor.">
+  <meta property="og:description" content="Real-time Wikipedia edit monitor across 111 languages with automatic speech-out audio alerts for every new edit and editor.">
   <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png">
   <meta property="og:url" content="https://suyashdwivedi.github.io/">
   <meta property="og:type" content="website">
@@ -34,7 +34,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Live Wikipedia Recent Changes with Voice Alerts – Wiki's Lazy Coders">
-  <meta name="twitter:description" content="Watch and listen to real-time Wikipedia edits across 76 languages with automatic speech alerts.">
+  <meta name="twitter:description" content="Watch and listen to real-time Wikipedia edits across 111 languages with automatic speech alerts.">
   <meta name="twitter:image" content="https://upload.wikimedia.org/wikipedia/commons/5/53/Wiki_s_Lazy_Coders_logo_small_transparent.png">
 
   <!-- Favicon and Canonical -->
@@ -533,7 +533,7 @@
 
         <div class="header-center">
           <h1>Wikipedia Recent Changes (Live Voice Alerts)</h1>
-          <p class="subtitle">Real-time edit monitor with speech-out notifications • Created by <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">Suyash Dwivedi</a> (in 76 languages)</p>
+          <p class="subtitle">Real-time edit monitor with speech-out notifications • Created by <a href="https://meta.wikimedia.org/wiki/User:Suyash.dwivedi" target="_blank">Suyash Dwivedi</a> (in 111 languages)</p>
         </div>
       </div>
 
@@ -796,22 +796,51 @@
       }, 1500);
     }
 
-    // Unlock audio synthesis on first user click (required by desktop Chromium/Firefox)
+    // Mobile browsers require speech to be started by an explicit user gesture.
+    // The Voice button provides that gesture; do not rely on page-load speech.
+    let speechUnlocked = false;
+    let speechActivationPending = false;
+
     function unlockSpeechEngine() {
-      if (!("speechSynthesis" in window)) return;
+      if (!("speechSynthesis" in window)) {
+        console.warn("Speech synthesis is not supported by this browser.");
+        return;
+      }
+
       loadVoices();
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-      if (voiceEnabled && !isSpeakingQueue && allDisplayedItems.length > 0) {
-        startSpeakingList(allDisplayedItems);
-      }
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      speechUnlocked = true;
+      speechActivationPending = true;
+
+      // Speak immediately inside the button's click handler to unlock mobile TTS.
+      const activationUtterance = new SpeechSynthesisUtterance("Voice alerts enabled");
+      activationUtterance.lang = langMap[currentLang] || "en-US";
+      activationUtterance.rate = 1.0;
+      activationUtterance.pitch = 1.0;
+
+      const activationVoice = getMatchingVoice(activationUtterance.lang);
+      if (activationVoice) activationUtterance.voice = activationVoice;
+
+      let activationFinished = false;
+      const finishActivation = () => {
+        if (activationFinished) return;
+        activationFinished = true;
+        speechActivationPending = false;
+        if (voiceEnabled && allDisplayedItems.length > 0) {
+          startSpeakingList(allDisplayedItems);
+        }
+      };
+
+      activationUtterance.onend = finishActivation;
+      activationUtterance.onerror = finishActivation;
+      window.speechSynthesis.speak(activationUtterance);
     }
-    document.addEventListener("click", unlockSpeechEngine, { once: true });
 
     function updateVoiceButton() {
       if (voiceEnabled) {
-        voiceToggle.textContent = "🔊 Voice: ON";
+        voiceToggle.textContent = speechUnlocked ? "🔊 Voice: ON" : "🔊 Voice: ON (Tap to start)";
         voiceToggle.classList.remove("off");
       } else {
         voiceToggle.textContent = "🔇 Voice: OFF";
@@ -821,31 +850,44 @@
     updateVoiceButton();
 
     voiceToggle.onclick = () => {
+      // First tap while Voice is already ON must unlock speech, not turn it OFF.
+      if (voiceEnabled && !speechUnlocked) {
+        unlockSpeechEngine();
+        updateVoiceButton();
+        return;
+      }
+
       voiceEnabled = !voiceEnabled;
       localStorage.setItem("voiceEnabled", voiceEnabled);
       updateVoiceButton();
+
       if (!voiceEnabled) {
         stopSpeech();
       } else {
         unlockSpeechEngine();
-        if (!isSpeakingQueue && allDisplayedItems.length > 0) {
-          startSpeakingList(allDisplayedItems);
-        }
       }
     };
 
     const langMap = {
       en: "en-US", hi: "hi-IN", af: "af-ZA", am: "am-ET", ar: "ar-SA", as: "as-IN", awa: "hi-IN",
-      az: "az-AZ", ban: "id-ID", bcl: "tl-PH", bh: "hi-IN", bn: "bn-IN", ceb: "ceb-PH", da: "da-DK",
-      dag: "en-GH", de: "de-DE", es: "es-ES", fa: "fa-IR", fr: "fr-FR", gu: "gu-IN", ha: "ha-NG",
+      az: "az-AZ", ban: "id-ID", bcl: "tl-PH", bho: "hi-IN", bn: "bn-IN", brx: "hi-IN", bug: "id-ID",
+      ceb: "ceb-PH", cdo: "zh-CN", da: "da-DK", doi: "hi-IN",
+      dag: "en-GH", de: "de-DE", es: "es-ES", fa: "fa-IR", ff: "fr-FR", fr: "fr-FR", gan: "zh-CN",
+      gom: "kok-IN", gor: "id-ID", gu: "gu-IN", ha: "ha-NG", hak: "zh-CN",
       he: "he-IL", hif: "hi-IN", id: "id-ID", ig: "ig-NG", ilo: "ilo-PH", it: "it-IT", ja: "ja-JP",
+      ace: "id-ID", kg: "fr-FR", kr: "en-NG", lg: "en-UG", ln: "fr-FR",
       jv: "jv-ID", kk: "kk-KZ", km: "km-KH", kn: "kn-IN", ko: "ko-KR", ky: "ky-KG", lo: "lo-LA",
-      mai: "hi-IN", mg: "mg-MG", mi: "mi-NZ", min: "id-ID", ml: "ml-IN", mn: "mn-MN", mr: "mr-IN",
-      ms: "ms-MY", my: "my-MM", ne: "ne-NP", nl: "nl-NL", om: "om-ET", pa: "pa-IN", pl: "pl-PL",
-      pt: "pt-PT", ru: "ru-RU", rw: "rw-RW", sa: "sa-IN", si: "si-LK", sm: "sm-WS", so: "so-SO",
-      su: "su-ID", sw: "sw-KE", ta: "ta-IN", te: "te-IN", tg: "tg-TJ", th: "th-TH", tk: "tk-TM",
-      tl: "tl-PH", tr: "tr-TR", tt: "tt-RU", tw: "ak-GH", ug: "ug-CN", uk: "uk-UA", ur: "ur-PK",
-      uz: "uz-UZ", vi: "vi-VN", war: "tl-PH", yo: "yo-NG", zh: "zh-CN", zu: "zu-ZA"
+      mai: "hi-IN", mad: "id-ID", mak: "id-ID", mg: "mg-MG", mi: "mi-NZ", min: "id-ID",
+      mni: "hi-IN", ml: "ml-IN", mn: "mn-MN", mr: "mr-IN", ms: "ms-MY", my: "my-MM",
+      ne: "ne-NP", nl: "nl-NL", ny: "ny-MW", om: "om-ET", or: "or-IN", pa: "pa-IN", pag: "tl-PH",
+      pam: "tl-PH",
+      pt: "pt-PT", ru: "ru-RU", rw: "rw-RW", sa: "sa-IN", sat: "hi-IN", sd: "sd-PK",
+      si: "si-LK", sm: "sm-WS", sn: "sn-ZW", so: "so-SO", st: "st-ZA", su: "su-ID", sw: "sw-KE",
+      ta: "ta-IN", te: "te-IN", tet: "tet-TL", tg: "tg-TJ", th: "th-TH", tk: "tk-TM",
+      tl: "tl-PH", tn: "tn-BW", ts: "ts-ZA", tr: "tr-TR", tt: "tt-RU", tcy: "kn-IN",
+      tw: "ak-GH", ug: "ug-CN", uk: "uk-UA", ur: "ur-PK", uz: "uz-UZ", ve: "ve-ZA",
+      vi: "vi-VN", war: "tl-PH", wo: "wo-SN", wuu: "zh-CN", xh: "xh-ZA",
+      yo: "yo-NG", yue: "zh-HK", zh: "zh-CN", zu: "zu-ZA"
     };
 
     const localizedPhrases = {
@@ -933,6 +975,7 @@
     function stopSpeech() {
       speechCycleToken++;
       isSpeakingQueue = false;
+      speechActivationPending = false;
       activeSpeechQueue = [];
       clearTimeout(itemWatchdogTimer);
       currentUtterance = null;
@@ -948,7 +991,8 @@
      * never stall at 10 seconds or hang when onend fails to fire.
      */
     function startSpeakingList(items) {
-      if (!voiceEnabled || !("speechSynthesis" in window) || !items || items.length === 0) {
+      if (!voiceEnabled || !speechUnlocked || speechActivationPending ||
+          !("speechSynthesis" in window) || !items || items.length === 0) {
         return;
       }
 
@@ -1004,10 +1048,8 @@
         utterance.onend = advance;
 
         utterance.onerror = (event) => {
-          if (event.error !== "interrupted" && event.error !== "canceled") {
-            console.warn("SpeechSynthesisUtterance error, skipping item:", event.error);
-            advance();
-          }
+          console.warn("SpeechSynthesisUtterance error, skipping item:", event.error);
+          advance();
         };
 
         // Self-healing watchdog: if Linux/Firefox finishes speaking without firing onend,
